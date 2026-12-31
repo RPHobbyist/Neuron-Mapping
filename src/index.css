@@ -1,0 +1,415 @@
+/*
+ * Neuron Mapping
+ * Copyright (C) 2026 RP Hobbyist
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .export-light {
+    --background: 240 5% 96%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 222 47% 11%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 92%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 240 5% 90%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 210 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 222 47% 11%;
+
+    --radius: 0.5rem;
+
+
+    --node-orange-bg: 30 92% 93%;
+    --node-orange-text: 22 70% 30%;
+    --node-orange-border: 26 75% 66%;
+
+    --node-blue-bg: 212 88% 94%;
+    --node-blue-text: 215 62% 32%;
+    --node-blue-border: 212 70% 66%;
+
+    --node-cyan-bg: 188 65% 91%;
+    --node-cyan-text: 190 70% 24%;
+    --node-cyan-border: 188 55% 54%;
+
+    --node-yellow-bg: 46 92% 90%;
+    --node-yellow-text: 36 75% 27%;
+    --node-yellow-border: 43 80% 58%;
+
+    --node-grey-bg: 30 10% 92%;
+    --node-grey-text: 220 15% 27%;
+    --node-grey-border: 25 6% 66%;
+
+    --node-purple-bg: 268 80% 95%;
+    --node-purple-text: 268 48% 36%;
+    --node-purple-border: 266 58% 72%;
+
+    --node-red-bg: 4 88% 94%;
+    --node-red-text: 0 58% 37%;
+    --node-red-border: 2 70% 68%;
+
+    --node-pink-bg: 330 82% 95%;
+    --node-pink-text: 332 52% 36%;
+    --node-pink-border: 330 60% 72%;
+
+    --node-green-bg: 140 52% 91%;
+    --node-green-text: 148 58% 23%;
+    --node-green-border: 145 40% 55%;
+
+    --node-teal-bg: 166 50% 90%;
+    --node-teal-text: 172 68% 21%;
+    --node-teal-border: 168 42% 50%;
+
+    --node-lime-bg: 80 62% 89%;
+    --node-lime-text: 85 62% 23%;
+    --node-lime-border: 82 45% 52%;
+
+    --node-indigo-bg: 232 88% 95%;
+    --node-indigo-text: 234 48% 38%;
+    --node-indigo-border: 232 62% 72%;
+
+    --node-black-bg: 224 30% 17%;
+    --node-black-text: 40 33% 97%;
+    --node-black-border: 224 30% 17%;
+
+    --canvas-bg: 40 22% 97%;
+    --canvas-dot: 35 10% 80%;
+  }
+
+  .dark {
+    --background: 222 24% 9%;
+    --foreground: 210 20% 92%;
+
+    --card: 222 20% 12%;
+    --card-foreground: 210 20% 92%;
+
+    --popover: 222 20% 13%;
+    --popover-foreground: 210 20% 92%;
+
+    --primary: 210 20% 92%;
+    --primary-foreground: 222 30% 10%;
+
+    --secondary: 222 16% 19%;
+    --secondary-foreground: 210 20% 92%;
+
+    --muted: 222 16% 19%;
+    --muted-foreground: 215 14% 66%;
+
+    --accent: 210 100% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 222 14% 24%;
+    --input: 222 14% 24%;
+    --ring: 210 20% 80%;
+
+    --node-orange-bg: 25 55% 19%;
+    --node-orange-text: 25 95% 78%;
+    --node-orange-border: 25 85% 55%;
+
+    --node-blue-bg: 210 55% 20%;
+    --node-blue-text: 210 95% 80%;
+    --node-blue-border: 210 85% 58%;
+
+    --node-cyan-bg: 180 50% 16%;
+    --node-cyan-text: 180 75% 72%;
+    --node-cyan-border: 180 70% 42%;
+
+    --node-yellow-bg: 45 55% 17%;
+    --node-yellow-text: 45 95% 72%;
+    --node-yellow-border: 45 90% 50%;
+
+    --node-grey-bg: 220 12% 20%;
+    --node-grey-text: 220 15% 82%;
+    --node-grey-border: 220 12% 50%;
+
+    --node-purple-bg: 270 45% 22%;
+    --node-purple-text: 270 90% 84%;
+    --node-purple-border: 270 75% 64%;
+
+    --node-red-bg: 0 50% 20%;
+    --node-red-text: 0 90% 82%;
+    --node-red-border: 0 80% 60%;
+
+    --node-pink-bg: 330 45% 20%;
+    --node-pink-text: 330 85% 82%;
+    --node-pink-border: 330 75% 62%;
+
+    --node-green-bg: 142 40% 16%;
+    --node-green-text: 142 65% 72%;
+    --node-green-border: 142 60% 42%;
+
+    --node-teal-bg: 170 45% 15%;
+    --node-teal-text: 170 70% 70%;
+    --node-teal-border: 170 70% 38%;
+
+    --node-lime-bg: 85 45% 15%;
+    --node-lime-text: 85 70% 70%;
+    --node-lime-border: 85 65% 42%;
+
+    --node-indigo-bg: 235 45% 22%;
+    --node-indigo-text: 235 90% 84%;
+    --node-indigo-border: 235 80% 66%;
+
+    --node-black-bg: 210 20% 92%;
+    --node-black-text: 222 30% 10%;
+    --node-black-border: 210 20% 92%;
+
+    --canvas-bg: 222 24% 8%;
+    --canvas-dot: 222 12% 22%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .export-light,
+  .export-light * {
+    transition: none !important;
+  }
+}
+
+@layer components {
+  .notes-markdown {
+    @apply text-sm leading-relaxed text-foreground break-words;
+  }
+  .notes-markdown > * + * {
+    @apply mt-3;
+  }
+  .notes-markdown h1 {
+    @apply text-lg font-bold;
+  }
+  .notes-markdown h2 {
+    @apply text-base font-bold;
+  }
+  .notes-markdown h3,
+  .notes-markdown h4,
+  .notes-markdown h5,
+  .notes-markdown h6 {
+    @apply text-sm font-semibold;
+  }
+  .notes-markdown ul {
+    @apply list-disc pl-5 space-y-1;
+  }
+  .notes-markdown ol {
+    @apply list-decimal pl-5 space-y-1;
+  }
+  .notes-markdown li > ul,
+  .notes-markdown li > ol {
+    @apply mt-1;
+  }
+  .notes-markdown li:has(> input[type="checkbox"]) {
+    @apply list-none -ml-5;
+  }
+  .notes-markdown input[type="checkbox"] {
+    @apply mr-1.5 align-middle;
+  }
+  .notes-markdown a {
+    @apply text-blue-600 underline underline-offset-2 dark:text-blue-400;
+  }
+  .notes-markdown code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+  }
+  .notes-markdown pre {
+    @apply overflow-x-auto rounded-md bg-muted p-3;
+  }
+  .notes-markdown pre code {
+    @apply bg-transparent p-0;
+  }
+  .notes-markdown blockquote {
+    @apply border-l-2 border-border pl-3 text-muted-foreground;
+  }
+  .notes-markdown hr {
+    @apply border-border;
+  }
+  .notes-markdown table {
+    @apply w-full border-collapse text-xs;
+  }
+  .notes-markdown th,
+  .notes-markdown td {
+    @apply border border-border px-2 py-1 text-left align-top;
+  }
+  .notes-markdown th {
+    @apply bg-muted font-semibold;
+  }
+  .notes-markdown img {
+    @apply max-w-full rounded;
+  }
+}
+
+@layer utilities {
+  .canvas-dots {
+    background-image: radial-gradient(circle, hsl(var(--canvas-dot)) 1.1px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track,
+  .custom-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 9999px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .custom-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+    }
+  }
+
+  .node-enter {
+    animation: node-enter 0.4s ease-out;
+  }
+
+  @keyframes node-enter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node-enter {
+      animation: none;
+    }
+  }
+
+  .flow {
+    animation: flow-forward 1s linear infinite;
+    will-change: stroke-dashoffset;
+  }
+
+  .flow-reverse {
+    animation: flow-backward 1s linear infinite;
+    will-change: stroke-dashoffset;
+  }
+
+  @keyframes flow-forward {
+    from {
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      stroke-dashoffset: -15;
+    }
+  }
+
+  @keyframes flow-backward {
+    from {
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      stroke-dashoffset: 15;
+    }
+  }
+
+  .animate-ring {
+    animation: ring-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes ring-pulse {
+
+    0%,
+    100% {
+      box-shadow: 0 0 0 0px hsl(var(--primary) / 0.5);
+    }
+
+    50% {
+      box-shadow: 0 0 0 6px hsl(var(--primary) / 0);
+    }
+  }
+
+  .animate-blink {
+    animation: border-blink 1s steps(1, end) infinite;
+  }
+
+  @keyframes border-blink {
+
+    0%,
+    49% {
+      opacity: 1;
+    }
+
+    50%,
+    100% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes snake-stroke {
+    0% {
+      stroke-dashoffset: 0;
+    }
+
+    100% {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  .animate-snake-stroke {
+    animation: snake-stroke 4s linear infinite;
+  }
+
+  .animate-draw {
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: draw-line 1.2s ease-out forwards;
+  }
+
+  @keyframes draw-line {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+} 

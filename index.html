@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Neuron Mapping
+  Copyright (C) 2026 RP Hobbyist
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published
+  by the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="canonical" href="%SITE_URL%/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Free Mind Mapping Tool Online (No Signup) | Neuron Mapping</title>
+  <meta name="description"
+    content="Free mind map maker that runs in your browser. 30+ templates, rich text, Markdown and OPML import, PDF export. No signup, and your maps stay on your device." />
+  <meta name="author" content="RP Hobbyist" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/" />
+  <meta property="og:site_name" content="Neuron Mapping" />
+  <meta property="og:title" content="Neuron Mapping: Free Mind Mapping Tool Online (No Signup)" />
+  <meta property="og:description"
+    content="Make as many mind maps as you like, with 30+ templates, text formatting and box areas. Free and open source, with no signup." />
+  <meta property="og:image" content="%SITE_URL%/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Neuron Mapping - free online mind map maker with 30+ templates" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Neuron Mapping: Free Mind Mapping Tool Online (No Signup)" />
+  <meta name="twitter:description"
+    content="Make as many mind maps as you like, with 30+ templates, text formatting and box areas. Free and open source, with no signup." />
+  <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+  <meta name="twitter:image:alt" content="Neuron Mapping - free online mind map maker with 30+ templates" />
+
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self'; trusted-types node-editor-html xml-import seo-jsonld service-worker-url dompurify 'allow-duplicates'; require-trusted-types-for 'script';" />
+
+  <script id="structured-data-script" type="application/ld+json"></script>
+
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --primary-color: #6366f1;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-color);
+    }
+
+    #root:empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg-color);
+    }
+
+    #root:empty::after {
+      content: '';
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e2e8f0;
+      border-top-color: var(--primary-color);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+  <noscript>Neuron Mapping needs JavaScript enabled to edit mind maps.</noscript>
+</body>
+
+</html> 
