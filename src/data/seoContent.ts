@@ -66,7 +66,7 @@ export const HOME_SCREENSHOTS = {
   galaxyView: "/screenshots/3d-galaxy-view.webp"
 } as const;
 
-export const CONTENT_LAST_UPDATED = "2026-10-04";
+export const CONTENT_LAST_UPDATED = "2027-01-01";
 
 export const INDEXABLE_TEMPLATE_IDS = [
   "swot-analysis",
