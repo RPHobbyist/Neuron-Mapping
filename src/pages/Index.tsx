@@ -13,7 +13,6 @@ import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 
-import { LicenseUpdateAnnouncement } from '@/components/feedback/LicenseUpdateAnnouncement';
 import { EditorThemeProvider } from '@/components/EditorThemeProvider';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TemplatePicker } from '@/components/templates/TemplatePicker';
@@ -267,7 +266,6 @@ const Workspace = () => {
   return (
     <>
       <ThemedToaster />
-      <LicenseUpdateAnnouncement />
       <main className="w-full h-screen overflow-hidden">
         <AnimatePresence mode="wait">
           {activeMap ? (

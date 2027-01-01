@@ -11,9 +11,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export const preparePage = async (page: Page) => {
-    await page.addInitScript(() => {
-        window.localStorage.setItem('license-update-acknowledged-agplv3', 'true');
-    });
     page.on('dialog', dialog => dialog.accept());
 };
 

@@ -15,6 +15,7 @@ import { parseFile } from '@/utils/parsers';
 
 export class ImportFileError extends Error {}
 
+
 export interface ImportedFile {
     nodes: MindMapNode[];
     name?: string;

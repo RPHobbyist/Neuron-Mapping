@@ -69,7 +69,9 @@ export function parseCSV(content: string, title = 'CSV Import'): MindMapNode[] {
     return colorByDepth(topics);
 }
 
-const fromSpreadsheetCell = (cell: string) => (/^'[=+\-@\t\r]/.test(cell) ? cell.slice(1) : cell);
+// Takes out the apostrophes the CSV export adds so that a spreadsheet doesn't run text as a formula.
+const fromSpreadsheetCell = (cell: string) => (/^'[=+\-@\t\r]/.test(cell) ? cell.slice(1) : cell)
+    .replace(/;'(?="*[=+\-@])/g, ';');
 
 function colorByDepth(nodes: MindMapNode[]): MindMapNode[] {
     const depthById = new Map<string, number>();

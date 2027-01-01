@@ -119,20 +119,26 @@ function parseItems(content: string): ParsedItem[] {
 
 const emptyItem = (level: number): ParsedItem => ({ text: '', level, noteLines: [] });
 
+// Each of these can open formatting. The patterns that look for the closing mark slow down badly on a line
+// full of them, so such a line keeps them as typed.
+const MAX_MARKS_PER_LINE = 200;
+
 function parseItem(raw: string, level: number): ParsedItem | null {
     const escaped: string[] = [];
     const restore = (value: string) => value.replace(/\uE000(\d+)\uE001/g, (_, index: string) => escaped[Number(index)]);
     const protectedText = raw.replace(/\\([\\`*_{}[\]()#+\-.!~|<>])/g, (_, char: string) => `\uE000${escaped.push(char) - 1}\uE001`);
 
-    const text = restore(stripInlineMarkdown(protectedText).replace(/<br\s*\/?>/gi, '\n'));
+    const formatted = (protectedText.match(/[[*_~`]/g)?.length ?? 0) <= MAX_MARKS_PER_LINE;
+    const plain = formatted ? stripInlineMarkdown(protectedText) : protectedText.trim();
+    const text = restore(plain.replace(/<br\s*\/?>/gi, '\n'));
     if (!text) return null;
-    const link = protectedText.match(LINK_RE)?.[3];
+    const link = formatted ? protectedText.match(LINK_RE)?.[3] : undefined;
     const safeLink = link ? sanitizeUrl(restore(link)) : undefined;
     return { text, level, ...(safeLink ? { link: safeLink } : {}), noteLines: [] };
 }
 
 function joinNotes(lines: string[]): string {
-    return lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\s+$/g, '');
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').trimEnd();
 }
 
 function stripInlineMarkdown(text: string): string {

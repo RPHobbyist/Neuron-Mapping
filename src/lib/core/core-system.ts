@@ -18,9 +18,6 @@ export const SYSTEM_CONFIG = {
     get youtubePlaylistUrl() {
         return import.meta.env.VITE_YOUTUBE_PLAYLIST_URL || "https://www.youtube.com/playlist?list=PLwLQ_Xr7StXi2H1R3ZEGeMu5MX3V3ZXqD";
     },
-    get downloadUrl() {
-        return import.meta.env.VITE_DOWNLOAD_URL || "https://github.com/RPHobbyist/Neuron-Mapping/releases";
-    },
     get logo() {
         return import.meta.env.VITE_VENDOR_LOGO || "/logo.svg";
     },

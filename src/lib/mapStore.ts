@@ -14,7 +14,7 @@ import { BoxArea, ConnectionStyle, Drawing, MindMapNode, SavedMindMap, Viewport 
 import { generateId } from '@/utils/common';
 
 import { appStore } from './appStore';
-import { DOCUMENT_SCHEMA_VERSION, parseSavedMap } from './mapDocument';
+import { DOCUMENT_SCHEMA_VERSION, isThumbnail, parseSavedMap } from './mapDocument';
 
 export const MAPS_INDEX_KEY = 'neuron_maps_index';
 const MAP_KEY_PREFIX = 'neuron_map:';
@@ -250,7 +250,7 @@ export const loadSavedMap = async (id: string): Promise<SavedMindMap | null> =>
 export const loadThumbnails = async (ids: string[]): Promise<Record<string, string>> => {
     if (ids.length === 0) return {};
     const values = await getMany(ids.map(thumbnailKey), appStore);
-    return Object.fromEntries(ids.flatMap((id, i) => (typeof values[i] === 'string' ? [[id, values[i] as string]] : [])));
+    return Object.fromEntries(ids.flatMap((id, i) => (isThumbnail(values[i]) ? [[id, values[i] as string]] : [])));
 };
 
 export const AUTO_SNAPSHOT_LIMIT = 5;

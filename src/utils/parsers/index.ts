@@ -26,7 +26,18 @@ function isSupportedExtension(ext: string): ext is SupportedExtension {
     return SUPPORTED_EXTENSIONS.includes(ext.toLowerCase() as SupportedExtension);
 }
 
+// Well past what the editor is tested with. A few megabytes of another format can hold millions of topics.
+export const MAX_FILE_TOPICS = 50_000;
+
 export async function parseFile(file: File): Promise<MindMapNode[]> {
+    const nodes = await readFile(file);
+    if (nodes.length > MAX_FILE_TOPICS) {
+        throw new Error(`This file has more than ${MAX_FILE_TOPICS.toLocaleString('en-US')} topics, too many to open.`);
+    }
+    return nodes;
+}
+
+async function readFile(file: File): Promise<MindMapNode[]> {
     const extension = getFileExtension(file.name);
 
     if (!extension || !isSupportedExtension(extension)) {

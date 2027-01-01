@@ -451,7 +451,8 @@ export const iconCategories: Record<string, { label: string; icons: { name: stri
   }
 };
 
-export const iconMap: Record<string, LucideIcon> = {};
+// No prototype: an icon name comes from a file, and "constructor" must find nothing.
+export const iconMap: Record<string, LucideIcon> = Object.create(null);
 for (const category of Object.values(iconCategories)) {
   for (const icon of category.icons) {
     iconMap[icon.name] = icon.component;

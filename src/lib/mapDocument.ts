@@ -87,11 +87,18 @@ const mapContent = {
 
 const optionalString = z.string().optional().catch(undefined);
 
+// A view far outside any canvas would freeze the code that finds what is on screen.
+const MAX_PAN = 1_000_000_000;
+const pan = z.number().finite().min(-MAX_PAN).max(MAX_PAN);
 const optionalViewport = z.object({
-    x: z.number().finite(),
-    y: z.number().finite(),
-    zoom: z.number().finite().positive(),
+    x: pan,
+    y: pan,
+    zoom: z.number().finite().min(0.001).max(1000),
 }).optional().catch(undefined);
+
+// The app draws thumbnails itself. An address here, from an edited backup, would be fetched on every visit.
+export const isThumbnail = (value: unknown): value is string => typeof value === 'string' && value.startsWith('data:image/');
+const optionalThumbnail = z.custom<string>(isThumbnail).optional().catch(undefined);
 
 const SavedMapSchema = z.object({
     ...mapContent,
@@ -102,7 +109,7 @@ const SavedMapSchema = z.object({
     templateId: optionalString,
     createdAt: z.string().catch(''),
     updatedAt: z.string().catch(''),
-    thumbnail: optionalString,
+    thumbnail: optionalThumbnail,
 });
 
 const AutoSaveSchema = z.object({
@@ -122,7 +129,7 @@ const SnapshotSchema = z.object({
     timestamp: z.number().finite().catch(0),
     connectionStyle: ConnectionStyleSchema.optional().catch(undefined),
     auto: z.boolean().optional().catch(undefined),
-    thumbnail: optionalString,
+    thumbnail: optionalThumbnail,
 }).passthrough();
 
 const CustomTemplateSchema = z.object({

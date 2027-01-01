@@ -40,13 +40,18 @@ const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
 const optionalBoolean = z.boolean().optional().catch(undefined);
 const optionalString = z.string().optional().catch(undefined);
 const optionalText = optionalString.transform(v => (v ? sanitizeText(v) : v));
-const coordinate = z.number().finite().catch(0);
-const optionalSize = z.number().finite().positive().optional().catch(undefined);
+// Far beyond any real map. A file with larger numbers would freeze the code that lays the canvas out.
+const MAX_COORDINATE = 10_000_000;
+const MAX_SIZE = 100_000;
+const position = z.number().finite().min(-MAX_COORDINATE).max(MAX_COORDINATE);
+const coordinate = position.catch(0);
+const optionalSize = z.number().finite().positive().max(MAX_SIZE).optional().catch(undefined);
 const optionalNumber = z.number().finite().optional().catch(undefined);
 const id = z.string().min(1).catch(() => generateId());
 
 const COLOR_RE = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)$/i;
-const color = z.string().trim().regex(COLOR_RE);
+// Colours are looked up by name, so a name every object has, such as "constructor", is not a colour.
+const color = z.string().trim().regex(COLOR_RE).refine(value => !(value in Object.prototype));
 const optionalColor = color.optional().catch(undefined);
 
 export const tolerantArray = <T extends z.ZodTypeAny>(item: T) =>
@@ -137,7 +142,7 @@ export const MindMapNodeSchema = z.object({
 
 export const DrawingSchema = z.object({
     id,
-    points: tolerantArray(z.object({ x: z.number().finite(), y: z.number().finite() })),
+    points: tolerantArray(z.object({ x: position, y: position })),
     color: color.catch('#ef4444'),
     width: optionalSize,
 }).passthrough();
@@ -146,8 +151,8 @@ export const BoxAreaSchema = z.object({
     id,
     x: coordinate,
     y: coordinate,
-    width: z.number().finite().positive().catch(120),
-    height: z.number().finite().positive().catch(80),
+    width: z.number().finite().positive().max(MAX_COORDINATE).catch(120),
+    height: z.number().finite().positive().max(MAX_COORDINATE).catch(80),
     label: z.string().catch('Box Area').transform(v => sanitizeText(v)),
     color: color.catch('#6b7280'),
 }).passthrough();

@@ -87,7 +87,13 @@ export const sanitizeUrl = (url: string | undefined): string | undefined => {
 
     const trimmed = url.trim();
 
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    // "//host" and "/\host" look like a path on this site but open another one, or a network share when the
+    // page comes from a file. Spell out the address so the link shows where it goes. Browsers ignore tabs and
+    // line breaks inside an address, so they are ignored here too.
+    const probe = trimmed.replace(/[\t\r\n]/g, '');
+    if (/^[/\\]{2}/.test(probe)) return sanitizeUrl(`https://${probe.replace(/^[/\\]+/, '')}`);
+
+    if (probe.startsWith('/')) {
         return trimmed;
     }
 

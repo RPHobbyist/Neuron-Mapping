@@ -13,7 +13,7 @@ import { get, getMany, keys } from 'idb-keyval';
 
 import { SESSION_KEY_PREFIX, readPendingSessions } from '@/hooks/useAutoSave';
 import { appStore } from '@/lib/appStore';
-import { DOCUMENT_SCHEMA_VERSION, parseSavedMap } from '@/lib/mapDocument';
+import { DOCUMENT_SCHEMA_VERSION, isThumbnail, parseSavedMap } from '@/lib/mapDocument';
 import {
     ARCHIVED_MAPS_KEY,
     MAPS_INDEX_KEY,
@@ -237,7 +237,7 @@ export const restoreBackup = async (backup: BackupFile): Promise<RestoreResult> 
 
                 const { thumbnail, ...record } = entry;
                 store.put(record, mapKey(id));
-                if (typeof thumbnail === 'string' && thumbnail) store.put(thumbnail, thumbnailKey(id));
+                if (isThumbnail(thumbnail)) store.put(thumbnail, thumbnailKey(id));
                 upsertSummary(index, summarize(id, record));
                 current.set(id, record);
                 if (existing !== undefined) result.updated++;

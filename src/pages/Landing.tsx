@@ -12,7 +12,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Download,
   Github,
   Play,
   Plus,
@@ -359,16 +358,10 @@ export default function Landing() {
                     Start mapping
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="h-11 px-6 bg-white border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-semibold text-sm cursor-pointer">
-                  <a href={SYSTEM_CONFIG.downloadUrl} target="_blank" rel="noopener noreferrer">
-                    <Download className="w-4 h-4 mr-2" />
-                    Download desktop app
-                  </a>
-                </Button>
               </motion.div>
 
               <motion.p className="text-xs text-slate-500" variants={itemVariants}>
-                Free and open source under the AGPLv3. The desktop app is for Windows. On macOS and Linux, use it in the browser.
+                Free and open source under the AGPLv3. It runs in the browser on Windows, macOS and Linux.
               </motion.p>
             </div>
 
@@ -647,7 +640,7 @@ export default function Landing() {
                     ["Text formatting inside nodes", "partial", true, true],
                     ["Import Markdown, CSV and OPML", false, "partial", true],
                     ["3D Galaxy View", false, false, true],
-                    ["Works offline (desktop app)", "partial", false, true],
+                    ["Works offline", "partial", "partial", true],
                     ["Keyboard shortcuts for everything", "partial", true, true],
                     ["Maps stay on your device", false, false, true],
                     ["Open source", false, false, true],
@@ -861,7 +854,6 @@ export default function Landing() {
               <ul className="space-y-2">
                 <li><Link to="/workspace" className="hover:text-indigo-600 transition-colors">Mind map editor</Link></li>
                 <li><Link to={TEMPLATES_PATH} className="hover:text-indigo-600 transition-colors">Templates</Link></li>
-                <li><a href={SYSTEM_CONFIG.downloadUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">Desktop app</a></li>
                 <li><a href={SYSTEM_CONFIG.githubUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">Source code on GitHub</a></li>
               </ul>
             </div>

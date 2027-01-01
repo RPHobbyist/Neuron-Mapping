@@ -16,6 +16,10 @@ import { MAX_TOPIC_DEPTH, TopicRelation, TopicTree, childElement, childElements,
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_CONTENT_BYTES = 64 * 1024 * 1024;
+// A small zip can unpack to gigabytes, so the whole of it has a limit too.
+const MAX_UNPACKED_BYTES = 128 * 1024 * 1024;
+const MAX_UNPACKED_FILES = 5_000;
+const MAX_IMAGE_TEXT = 256 * 1024 * 1024;
 const IMAGE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
 
 type Json = Record<string, unknown>;
@@ -42,14 +46,27 @@ const toBase64 = (bytes: Uint8Array): string => {
     return btoa(binary);
 };
 
-const imageFrom = (src: string | undefined, files: Unzipped): string | undefined => {
-    const path = src?.replace(/^xap:/, '');
-    const bytes = path ? files[path] : undefined;
-    const type = IMAGE_TYPES[path?.split('.').pop()?.toLowerCase() ?? ''];
-    return bytes && type ? `data:${type};base64,${toBase64(bytes)}` : undefined;
+type ImageReader = (src: string | undefined) => string | undefined;
+
+// Every topic that shows a picture gets its own copy, so the copies are counted as well.
+const imageReader = (files: Unzipped, onTooMany: () => void): ImageReader => {
+    const urls = new Map<string, string>();
+    let used = 0;
+    return (src) => {
+        const path = src?.replace(/^xap:/, '');
+        const bytes = path ? files[path] : undefined;
+        const type = IMAGE_TYPES[path?.split('.').pop()?.toLowerCase() ?? ''];
+        if (!path || !bytes || !type) return undefined;
+        const url = urls.get(path) ?? `data:${type};base64,${toBase64(bytes)}`;
+        urls.set(path, url);
+        used += url.length;
+        if (used <= MAX_IMAGE_TEXT) return url;
+        onTooMany();
+        return undefined;
+    };
 };
 
-const fromJson = (content: unknown, files: Unzipped): { trees: TopicTree[]; relations: TopicRelation[] } => {
+const fromJson = (content: unknown, imageFrom: ImageReader): { trees: TopicTree[]; relations: TopicRelation[] } => {
     const relations: TopicRelation[] = [];
     const read = (topic: Json, depth: number): TopicTree => {
         const children = isObject(topic.children) ? topic.children : {};
@@ -62,7 +79,7 @@ const fromJson = (content: unknown, files: Unzipped): { trees: TopicTree[]; rela
             link: text(topic.href),
             tags: list(topic.labels).filter((label): label is string => typeof label === 'string'),
             ...fromMarkers(list(topic.markers).flatMap(marker => (isObject(marker) && typeof marker.markerId === 'string' ? [marker.markerId] : []))),
-            image: isObject(topic.image) ? imageFrom(text(topic.image.src), files) : undefined,
+            image: isObject(topic.image) ? imageFrom(text(topic.image.src)) : undefined,
             collapsed: topic.branch === 'folded',
             children: [...topics(children.attached), ...topics(children.summary), ...topics(children.callout)],
             detached: topics(children.detached),
@@ -80,7 +97,7 @@ const fromJson = (content: unknown, files: Unzipped): { trees: TopicTree[]; rela
     return { trees, relations };
 };
 
-const fromXml = (content: string, files: Unzipped): { trees: TopicTree[]; relations: TopicRelation[] } => {
+const fromXml = (content: string, imageFrom: ImageReader): { trees: TopicTree[]; relations: TopicRelation[] } => {
     const doc = new DOMParser().parseFromString(importedXml(content), 'text/xml');
     if (doc.getElementsByTagName('parsererror').length > 0) return { trees: [], relations: [] };
     const relations: TopicRelation[] = [];
@@ -100,7 +117,7 @@ const fromXml = (content: string, files: Unzipped): { trees: TopicTree[]; relati
             link: topic.getAttribute('xlink:href') ?? undefined,
             tags: childElements(childElement(topic, 'labels') ?? topic, 'label').map(label => label.textContent ?? ''),
             ...fromMarkers(childElements(childElement(topic, 'marker-refs') ?? topic, 'marker-ref').map(ref => ref.getAttribute('marker-id') ?? '')),
-            image: image ? imageFrom(image.getAttribute('xhtml:src') ?? image.getAttribute('src') ?? undefined, files) : undefined,
+            image: image ? imageFrom(image.getAttribute('xhtml:src') ?? image.getAttribute('src') ?? undefined) : undefined,
             collapsed: topic.getAttribute('branch') === 'folded',
             children: [...topics('attached'), ...topics('summary'), ...topics('callout')],
             detached: topics('detached'),
@@ -122,29 +139,40 @@ const fromXml = (content: string, files: Unzipped): { trees: TopicTree[]; relati
 export async function parseXMind(data: Uint8Array, title = 'Mind Map'): Promise<MindMapNode[]> {
     const { unzipSync, strFromU8 } = await import('fflate');
     let files: Unzipped;
-    let contentTooLarge = false;
+    let tooLarge = false;
+    let unpacked = 0;
+    let count = 0;
+    const fits = (size: number): boolean => {
+        unpacked += size;
+        count += 1;
+        if (unpacked > MAX_UNPACKED_BYTES || count > MAX_UNPACKED_FILES) tooLarge = true;
+        return !tooLarge;
+    };
     try {
         files = unzipSync(data, {
             filter: (file) => {
+                // A file stored without compression is copied by its packed size, whatever it claims to unpack to.
+                const size = Math.max(file.size, file.originalSize);
                 if (file.name === 'content.json' || file.name === 'content.xml') {
-                    if (file.originalSize <= MAX_CONTENT_BYTES) return true;
-                    contentTooLarge = true;
-                    return false;
+                    if (size > MAX_CONTENT_BYTES) tooLarge = true;
+                    return !tooLarge && fits(size);
                 }
-                return /^(resources|attachments)\//.test(file.name) && file.originalSize <= MAX_IMAGE_BYTES;
+                return /^(resources|attachments)\//.test(file.name) && size <= MAX_IMAGE_BYTES && fits(size);
             },
         });
     } catch {
         throw new Error('This file is not a valid XMind file.');
     }
-    if (contentTooLarge) throw new Error('This XMind file is too large to open.');
+    if (tooLarge) throw new Error('This XMind file is too large to open.');
 
     let content: { trees: TopicTree[]; relations: TopicRelation[] } = { trees: [], relations: [] };
+    const images = imageReader(files, () => { tooLarge = true; });
     try {
-        if (files['content.json']) content = fromJson(JSON.parse(strFromU8(files['content.json'])), files);
-        else if (files['content.xml']) content = fromXml(strFromU8(files['content.xml']), files);
+        if (files['content.json']) content = fromJson(JSON.parse(strFromU8(files['content.json'])), images);
+        else if (files['content.xml']) content = fromXml(strFromU8(files['content.xml']), images);
     } catch {
         throw new Error("This XMind file's content could not be read.");
     }
+    if (tooLarge) throw new Error('This XMind file is too large to open.');
     return topicTreesToNodes(content.trees, content.relations, title);
 }

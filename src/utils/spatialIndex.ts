@@ -19,6 +19,8 @@ const MAX_QUERY_CELLS = 4096;
 export class SpatialIndex<T extends Box> {
     private readonly cells = new Map<number, T[]>();
     private readonly all: T[] = [];
+    // Items too big to file cell by cell are checked one by one instead.
+    private readonly large: T[] = [];
     private stamp = 0;
     private readonly seen = new Map<T, number>();
 
@@ -34,11 +36,20 @@ export class SpatialIndex<T extends Box> {
         return (cx + 1048576) * 2097152 + (cy + 1048576);
     }
 
+    // False also for numbers so large that counting from one cell to the next would never end.
+    private walkable(cx1: number, cx2: number, cy1: number, cy2: number): boolean {
+        return [cx1, cx2, cy1, cy2].every(Number.isSafeInteger) && (cx2 - cx1 + 1) * (cy2 - cy1 + 1) <= MAX_QUERY_CELLS;
+    }
+
     private insert(item: T): void {
         this.all.push(item);
         const { cellSize } = this;
         const cx1 = Math.floor(item.x1 / cellSize), cx2 = Math.floor(item.x2 / cellSize);
         const cy1 = Math.floor(item.y1 / cellSize), cy2 = Math.floor(item.y2 / cellSize);
+        if (!this.walkable(cx1, cx2, cy1, cy2)) {
+            this.large.push(item);
+            return;
+        }
         for (let cx = cx1; cx <= cx2; cx++) {
             for (let cy = cy1; cy <= cy2; cy++) {
                 const key = this.key(cx, cy);
@@ -52,11 +63,11 @@ export class SpatialIndex<T extends Box> {
         const { cellSize } = this;
         const cx1 = Math.floor(box.x1 / cellSize), cx2 = Math.floor(box.x2 / cellSize);
         const cy1 = Math.floor(box.y1 / cellSize), cy2 = Math.floor(box.y2 / cellSize);
-        if ((cx2 - cx1 + 1) * (cy2 - cy1 + 1) > MAX_QUERY_CELLS) {
+        if (!this.walkable(cx1, cx2, cy1, cy2)) {
             return this.all.filter(item => boxesOverlap(item, box));
         }
         const stamp = ++this.stamp;
-        const found: T[] = [];
+        const found: T[] = this.large.filter(item => boxesOverlap(item, box));
         for (let cx = cx1; cx <= cx2; cx++) {
             for (let cy = cy1; cy <= cy2; cy++) {
                 const cell = this.cells.get(this.key(cx, cy));
@@ -75,7 +86,8 @@ export class SpatialIndex<T extends Box> {
         const { cellSize } = this;
         const cx1 = Math.floor(box.x1 / cellSize), cx2 = Math.floor(box.x2 / cellSize);
         const cy1 = Math.floor(box.y1 / cellSize), cy2 = Math.floor(box.y2 / cellSize);
-        if ((cx2 - cx1 + 1) * (cy2 - cy1 + 1) > MAX_QUERY_CELLS) return this.all.some(item => boxesOverlap(item, box));
+        if (!this.walkable(cx1, cx2, cy1, cy2)) return this.all.some(item => boxesOverlap(item, box));
+        if (this.large.some(item => boxesOverlap(item, box))) return true;
         for (let cx = cx1; cx <= cx2; cx++) {
             for (let cy = cy1; cy <= cy2; cy++) {
                 const cell = this.cells.get(this.key(cx, cy));

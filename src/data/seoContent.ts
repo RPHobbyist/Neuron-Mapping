@@ -121,7 +121,7 @@ export const landingFaqs: FaqEntry[] = [
   },
   {
     q: "Is Neuron Mapping really free?",
-    a: "Yes. It's open source under the GNU AGPLv3, with no paid plan, no subscription and no limit on how big your maps get. You can use it in the browser on any computer, download the desktop app for Windows, or run it on your computer from the source code."
+    a: "Yes. It's open source under the GNU AGPLv3, with no paid plan, no subscription and no limit on how big your maps get. You can use it in the browser on any computer, install it from the browser so it also works offline, or run it on your computer from the source code."
   },
   {
     q: "Do I need to create an account?",

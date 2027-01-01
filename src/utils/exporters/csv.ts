@@ -15,7 +15,8 @@ import { buildOutline, walkOutline } from './outline';
 const FORMULA_START = /^[=+\-@\t\r]/;
 
 const cell = (text: string): string => {
-    const value = FORMULA_START.test(text) ? `'${text}` : text;
+    // Spreadsheets set up to split on ";" would start a new cell there, so a formula after one is defused too.
+    const value = (FORMULA_START.test(text) ? `'${text}` : text).replace(/;(?="*[=+\-@])/g, ";'");
     return /[",\r\n]|^\s|\s$/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 };
 

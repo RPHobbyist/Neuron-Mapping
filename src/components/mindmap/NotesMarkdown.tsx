@@ -24,6 +24,8 @@ const NotesMarkdown = ({ text }: { text: string }) => (
         a: ({ href, children }) => (href
           ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
           : <span>{children}</span>),
+        // The picture's site learns nothing about the page that shows it.
+        img: ({ src, alt, title }) => <img src={src} alt={alt ?? ''} title={title} referrerPolicy="no-referrer" />,
       }}
     >
       {text}

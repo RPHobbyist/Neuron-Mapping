@@ -6,12 +6,11 @@
   <p><strong>A free, open-source mind mapping tool that runs in your browser.</strong><br>
   No account and no cookies. Your maps stay on your device.</p>
 
-  [![GitHub release (latest by date)](https://img.shields.io/github/v/release/RPHobbyist/Neuron-Mapping?color=green&label=desktop)](https://github.com/RPHobbyist/Neuron-Mapping/releases)
   [![GitHub stars](https://img.shields.io/github/stars/RPHobbyist/Neuron-Mapping?style=social)](https://github.com/RPHobbyist/Neuron-Mapping)
   [![License: AGPL v3 or later](https://img.shields.io/badge/License-AGPL_v3+-blue.svg)](LICENSE)
   [![Official Site](https://img.shields.io/badge/Official%20Site-Visit-blue.svg)](https://neuron-mapping.rphobbyist.com/)
 
-  [Use it online](https://neuron-mapping.rphobbyist.com/) · [Desktop download](https://github.com/RPHobbyist/Neuron-Mapping/releases) · [Video tutorial](https://youtu.be/tZC3a-83HXI)
+  [Use it online](https://neuron-mapping.rphobbyist.com/) · [Video tutorial](https://youtu.be/tZC3a-83HXI)
 </div>
 
 <img src="public/readme-assets/editor.webp" alt="The Neuron Mapping editor showing a product launch map with status tags, priorities, icons and two box areas" width="100%">
@@ -129,9 +128,7 @@ Version 1.7.0 brings text formatting, tasks and new layouts, keeps your maps saf
 
 ## Desktop app
 
-A Windows build is on the [Releases page](https://github.com/RPHobbyist/Neuron-Mapping/releases). Download `Neuron_Mapping_v.1.5.0.zip`, unzip it and run `Neuron Mapping.exe`.
-
-The desktop build is version 1.5.0, so it doesn't have the 1.6 and 1.7 features yet. The [web app](https://neuron-mapping.rphobbyist.com/) is always the latest version, and you can install it from the browser to use it like a desktop app, offline included.
+The Windows 1.5.0 download has been withdrawn and gets no security updates. If you still have it, delete it. The [web app](https://neuron-mapping.rphobbyist.com/) is always the latest version, and you can install it from the browser to use it like a desktop app, offline included.
 
 ## Run it on your computer
 
